@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Audit Review"
+  short_description: "Review APIs and services for actionable security flaws"
+  default_prompt: "审查这个项目的安全问题，给出代码证据、标准映射、利用条件和是否应创建 Issue。"
