@@ -4,10 +4,11 @@
 
 ## 安装
 
-将 `security-audit-review/` 目录复制到 `$CODEX_HOME/skills/`（通常是 `~/.codex/skills/`）：
+仓库根目录就是完整 Skill。将仓库直接克隆到 `$CODEX_HOME/skills/security-audit-review`（`$CODEX_HOME` 通常是 `~/.codex`）：
 
 ```bash
-cp -R security-audit-review "$CODEX_HOME/skills/"
+mkdir -p "$CODEX_HOME/skills"
+git clone https://github.com/The-king-king/security-audit-review.git "$CODEX_HOME/skills/security-audit-review"
 ```
 
 然后在 Codex 中使用 `$security-audit-review`，或直接提出“审查这个项目的安全问题”。
