@@ -1,4 +1,4 @@
 interface:
   display_name: "Security Audit Review"
   short_description: "Review APIs and services for actionable security flaws"
-  default_prompt: "审查这个项目的安全问题，给出代码证据、标准映射、利用条件和是否应创建 Issue。"
+  default_prompt: "按当次命令确定的批次范围审查安全问题，给出代码证据、标准映射、利用条件和是否应创建 Issue，最后交付范围标红的自包含 HTML 报告及 Markdown 源文件。"

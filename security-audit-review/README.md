@@ -19,12 +19,18 @@ cp -R security-audit-review "$CODEX_HOME/skills/"
 - CWE / OWASP / ASVS 标准映射
 - 补偿控制、误报边界和严重性判断
 - 远程 Issue 去重与建单建议
+- 按用户当次命令确定批次范围，不默认全仓扫描，不自动继承上一批范围
+- 默认交付 `security-audit-report-YYYY-MM-DD-batch-NN.html` 自包含报告，并保留同名 Markdown 源文件
+- HTML 以红色警示块标明非全局扫描范围、范围命令、排除项和未扫描范围
+- 响应式目录、打印样式、覆盖限制和误报边界；无外部资源依赖
 
 ## 目录
 
 - `SKILL.md`：技能入口和审查流程
 - `references/methodology.md`：标准映射与判定方法
 - `references/checklist.md`：可执行检查清单
+- `references/reporting.md`：HTML/Markdown 交付、脱敏和验证规范
+- `assets/report-template.html`：通用自包含 HTML 报告模板
 - `agents/openai.yaml`：Codex 界面元数据
 
 ## 许可

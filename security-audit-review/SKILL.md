@@ -1,17 +1,24 @@
 ---
 name: security-audit-review
-description: 审查 API、控制器和服务端代码中的可利用安全问题，输出代码证据、威胁模型、CWE/OWASP/ASVS 映射、利用前提、误报边界和 Issue 建议；适用于代码安全审查、漏洞排查和安全 Issue 去重，不用于仅做风格检查或自动修复。
+description: 审查 API、控制器和服务端代码中的可利用安全问题，输出代码证据、威胁模型、CWE/OWASP/ASVS 映射、利用前提、误报边界、Issue 建议和自包含 HTML 报告；适用于代码安全审查、漏洞排查和安全 Issue 去重，不用于仅做风格检查或自动修复。
 metadata:
   short-description: 用证据链审查并归类可行动的安全问题
 ---
 
 # 安全审查
 
-对用户指定的仓库或代码范围进行风险导向审查。目标是确认真实攻击路径，区分确认漏洞、条件性风险、设计风险和误报，并生成可复核的结果。
+对用户当次命令指定的批次和代码范围进行风险导向审查。目标是确认真实攻击路径，区分确认漏洞、条件性风险、设计风险和误报，并生成可复核的结果。
+
+## 批次范围指令
+
+- 可以先建议批次划分，但实际扫描范围只以用户当次命令为准，不默认全仓扫描，也不自动继承上一批范围。
+- 从命令中提取批次编号、包含的目录/文件/模块、审查重点和排除项；范围未明确时，先给出建议范围并请求确认。
+- 每批独立审查和交付报告，在报告中记录批次、范围命令原文、实际覆盖、排除项和未扫描范围。所有结论只适用于本批范围，不扩大为全局结论。
+- 命令示例：`第 1 批：只审查 pkg/apiserver/filters 和 pkg/apis/redis/v2，排除 *_test.go，不创建 Issue。`；`第 2 批：审查 pkg/controller/imageupload 和 pkg/utils/safehttp，重点检查 SSRF。`
 
 ## 工作边界
 
-- 默认只读审查。除非用户明确要求，否则不要修改代码、创建 Issue、评论或推送。
+- 默认只读审查。除非用户明确要求，否则不要修改代码、创建 Issue、评论或推送；生成报告文件不属于修改目标代码。
 - 不把关键词命中直接当成漏洞。每个结论必须有“输入源 → 敏感汇点 → 缺失控制 → 安全影响”的调用链。
 - 需要联网查 Issue 或标准时，先确认项目远程、认证状态和适用平台；对 GitLab 使用 `glab`，对 GitHub 使用 `gh`。
 - 创建 Issue 前搜索标题、描述和代码路径，确认没有重复问题；Issue 中标明利用前提和部署补偿控制。
@@ -55,9 +62,13 @@ metadata:
 
 ### 5. 远程 Issue 去重
 
-创建前按漏洞类别、关键函数、文件路径和影响搜索远程仓库。查看匹配 Issue 的状态、描述和关联 MR；已有 Issue 覆盖同一根因时只补充证据，不重复创建。
+创建前按漏洞类别、关键函数、文件路径和影响搜索远程仓库。查看匹配 Issue 的状态、描述和关联 MR；已有 Issue 覆盖同一根因时只补充证据，不重复创建。未获授权或无法查询时如实记录，不阻塞本地报告交付。
 
-## 输出格式
+### 6. 生成并验证最终报告
+
+完成本批审查后，无论是否发现可行动漏洞，都按 [references/reporting.md](references/reporting.md) 生成同名 Markdown 源报告和自包含 HTML 报告，文件名包含批次编号。以 [assets/report-template.html](assets/report-template.html) 为 HTML 起点，填入实际证据和统计，将本批扫描范围用红色警示块醒目标明，替换全部占位符，清理中间产物，并在最终回复中提供两个文件的可点击链接。HTML 是默认最终交付物，不得只在聊天中给出审查结论。
+
+## 每个问题的输出字段
 
 每个问题使用以下字段：
 
@@ -71,4 +82,4 @@ metadata:
 - **建议**：最小可行修复和纵深防御措施。
 - **远程状态**：重复 Issue、已有修复或建议新建。
 
-专项判定和标准映射见 [references/methodology.md](references/methodology.md)，可执行检查表见 [references/checklist.md](references/checklist.md)。
+专项判定和标准映射见 [references/methodology.md](references/methodology.md)，可执行检查表见 [references/checklist.md](references/checklist.md)，报告结构、脱敏和验证要求见 [references/reporting.md](references/reporting.md)。
