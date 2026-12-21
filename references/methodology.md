@@ -25,11 +25,13 @@
 | 资源消耗 | 请求体、批量、分页、并发、超时、重试和响应无上限 | CWE-400、CWE-770；OWASP API4 |
 | 异常和崩溃 | 外部输入可触发 panic、未处理异常或进程退出 | CWE-248、CWE-754 |
 | 配置暴露 | profiling、configz、metrics、调试端点缺乏认证或网络隔离 | OWASP API8；ASVS V14 |
+| 未鉴权暴露服务 | 监听 `0.0.0.0`/`::` 或端口对外可达，缺少认证、默认放行或免登录白名单过宽 | CWE-306、CWE-1327；OWASP API8；ASVS V1/V2/V4 |
+| 高权限运行与提权 | 暴露服务以 root/`CAP_*` 运行，匿名或低权限输入可改配置、执行命令或写系统文件 | CWE-250、CWE-269、CWE-862；OWASP API5；ASVS V4 |
 | WebSocket/Origin | 带身份上下文的连接是否严格校验 Origin 和握手权限 | ASVS V3/V4；CSRF 类控制 |
 
 ## 参考标准
 
-- CWE：描述代码根因，例如 [CWE-918](https://cwe.mitre.org/data/definitions/918.html)、[CWE-78](https://cwe.mitre.org/data/definitions/78.html)、[CWE-798](https://cwe.mitre.org/data/definitions/798.html)。
+- CWE：描述代码根因，例如 [CWE-918](https://cwe.mitre.org/data/definitions/918.html)、[CWE-78](https://cwe.mitre.org/data/definitions/78.html)、[CWE-798](https://cwe.mitre.org/data/definitions/798.html)、[CWE-306](https://cwe.mitre.org/data/definitions/306.html)、[CWE-1327](https://cwe.mitre.org/data/definitions/1327.html)、[CWE-250](https://cwe.mitre.org/data/definitions/250.html)。
 - OWASP API Security Top 10：对象授权、属性授权、资源消耗、功能授权、SSRF、配置错误等 API 风险分类。
 - OWASP ASVS：认证、会话、访问控制、输入校验、错误处理、数据保护、通信和配置的可验证要求。
 - NIST SSDF SP 800-218：将安全需求、代码审查、漏洞响应、验证和防止复发纳入软件研发流程。
@@ -54,3 +56,7 @@
 ### DoS
 
 需要证明单个请求或少量请求能够消耗未受限的内存、CPU、连接、磁盘或任务队列。仅有“可能很慢”不足以建安全 Issue。
+
+### 未鉴权暴露端口
+
+成立条件通常是：监听地址或端口映射允许非受信网络访问，入口缺少认证或存在默认放行/过宽白名单，匿名请求能触发敏感操作（命令执行、配置或 systemd 修改、容器运行时 socket 调用、服务重启等），且进程以 root 或足够高的权限运行。若仅端口暴露但没有特权操作路径，或已有网络隔离，应降级为条件性漏洞或设计风险；第三方组件默认端口（如 metrics、agent、管理端口）需核实部署配置，不能只凭端口号判定。
